@@ -16,6 +16,10 @@ from identifiers import models as ident_models
 
 
 def import_users(xml_content, journal):
+    """
+    Note: Only used by import_ojs_native_xml_users.
+        NOT used by import_ojs_native_xml_articles.
+    """
     users_soup = BeautifulSoup(xml_content, 'lxml')
     users = users_soup.findAll('user')
     accounts = list()
@@ -323,7 +327,7 @@ def get_authors(publication_soup):
                 'country': common.get_text_or_none(author, 'country'),
                 'email': common.get_text_or_none(author, 'email'),
                 'biography': common.get_text_or_none(author, 'biography'),
-                'institution': None,
+                'institution': common.get_text_or_none(author, 'affiliation'),
                 'affiliation': None,
                 'sequence': author.attrs.get('seq'),
             }
