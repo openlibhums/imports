@@ -1105,7 +1105,7 @@ def get_or_create_account(data, update=False):
         account.first_name = data.get('first_name') or ''
         account.middle_name = data.get('middle_name') or ''
         account.last_name = data.get('last_name') or ''
-        account.institution = data.get('affiliation', ' ') or ' '
+        account.institution = data.get('affiliation', '') or data.get('institution', '') or ''
         account.biography = data.get('bio') or data.get('biography') or ''
         account.orcid = extract_orcid(data.get("orcid"))
 
