@@ -16,6 +16,10 @@ from identifiers import models as ident_models
 
 
 def import_users(xml_content, journal):
+    """
+    Note: Only used by import_ojs_native_xml_users.
+        NOT used by import_ojs_native_xml_articles.
+    """
     users_soup = BeautifulSoup(xml_content, 'lxml')
     users = users_soup.findAll('user')
     accounts = list()
@@ -107,7 +111,7 @@ def import_issue(issue_soup, journal):
 
     issue, created = journal_models.Issue.objects.update_or_create(
         journal=journal,
-        volume=volume_number,
+        volume=volume_number or 0,
         issue=issue_number or 0,
         date=date_published,
         issue_type=issue_type,
@@ -250,6 +254,7 @@ def import_articles(article_soup, journal, owner, stage, issue):
                 author,
                 update=True,
             )
+            author_record.add_account_role('author', journal)
             importers.create_frozen_record(
                 author_record,
                 article_obj,
@@ -284,7 +289,7 @@ def get_license(license_url, journal):
         license_url = license_url.replace("http:", "https:")
     _license, _ = submission_models.Licence.objects.get_or_create(
         journal=journal,
-        url=license_url,
+        url=license_url or "",
         defaults={
             "name": "Imported License",
             "short_name": "imported",
@@ -323,7 +328,7 @@ def get_authors(publication_soup):
                 'country': common.get_text_or_none(author, 'country'),
                 'email': common.get_text_or_none(author, 'email'),
                 'biography': common.get_text_or_none(author, 'biography'),
-                'institution': None,
+                'institution': common.get_text_or_none(author, 'affiliation'),
                 'affiliation': None,
                 'sequence': author.attrs.get('seq'),
             }
