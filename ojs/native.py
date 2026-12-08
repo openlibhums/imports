@@ -254,6 +254,7 @@ def import_articles(article_soup, journal, owner, stage, issue):
                 author,
                 update=True,
             )
+            author_record.add_account_role('author', journal)
             importers.create_frozen_record(
                 author_record,
                 article_obj,
