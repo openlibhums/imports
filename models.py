@@ -1,6 +1,8 @@
 from django.db import models
 from django.utils import timezone
 
+from core.model_utils import AbstractSiteChild
+
 
 class WordPressImport(models.Model):
     url = models.URLField(
@@ -21,7 +23,9 @@ class WordPressImport(models.Model):
         return 'Import from {url}'.format(url=self.url)
 
 
-class ExportFile(models.Model):
+class ExportFile(AbstractSiteChild, models.Model):
+    SITE_LOOKUP_KEY = "journal"
+
     article = models.ForeignKey(
         'submission.Article',
         on_delete=models.CASCADE,
@@ -86,8 +90,10 @@ class CSVImportUpdateArticle(CSVImportCreateArticle):
     pass
 
 
-class OJS3Section(models.Model):
+class OJS3Section(AbstractSiteChild, models.Model):
     """Stores an ojs 3 section ID and maps it to the section in Janeway"""
+    SITE_LOOKUP_KEY = "journal"
+
     ojs_id = models.IntegerField(
         null=True,
         blank=True,
@@ -106,7 +112,9 @@ class OJS3Section(models.Model):
         )
 
 
-class OJSAccount(models.Model):
+class OJSAccount(AbstractSiteChild, models.Model):
+    SITE_LOOKUP_KEY = "journal"
+
     ojs_id = models.IntegerField()
     journal = models.ForeignKey('journal.Journal', on_delete=models.CASCADE)
     account = models.ForeignKey(
@@ -122,7 +130,9 @@ class OJSAccount(models.Model):
         )
 
 
-class OJSFile(models.Model):
+class OJSFile(AbstractSiteChild, models.Model):
+    SITE_LOOKUP_KEY = "journal"
+
     ojs_id = models.IntegerField()
     journal = models.ForeignKey('journal.Journal', on_delete=models.CASCADE)
     file = models.ForeignKey(
