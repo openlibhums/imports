@@ -185,12 +185,14 @@ def import_user(request, row, reset_pwd=False):
     if created and reset_pwd:
         core_logic.start_reset_process(request, user)
     try:
-        review_interests = row[8]
-        re.split('[,;]+', review_interests)
+        review_interests = re.split('[,;]+', row[8])
     except (IndexError, AttributeError):
         review_interests = []
 
     for term in review_interests:
+        term = term.strip()
+        if not term:
+            continue
         interest, _ = core_models.Interest.objects.get_or_create(name=term)
         user.interest.add(interest)
 
@@ -1041,8 +1043,9 @@ def load_article_images(request, reader):
         image = requests.get(row[2], stream=True)
         if image.status_code == 200:
 
-            content_disposition = image.headers['content-disposition']
-            filename = re.findall("filename=\"(.+)\"", content_disposition)[0]
+            content_disposition = image.headers.get('content-disposition', '')
+            filename_match = re.findall("filename=\"(.+)\"", content_disposition)
+            filename = filename_match[0] if filename_match else row[2].split('/')[-1]
 
             name, extension = os.path.splitext(filename)
             uuid_filename = '{0}{1}'.format(uuid.uuid4(), extension)
@@ -1184,6 +1187,9 @@ def datetime_parser(date_time_str):
 
 
 def get_aware_datetime(unparsed_string, use_noon_if_no_time = True):
+
+    if not unparsed_string:
+        return None
 
     if use_noon_if_no_time and re.fullmatch(
         '[0-9]{4}-[0-9]{2}-[0-9]{2}',
