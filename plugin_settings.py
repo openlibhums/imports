@@ -4,7 +4,7 @@ AUTHOR = 'Birkbeck Centre for Technology and Publishing'
 VERSION = '1.14'
 SHORT_NAME = 'imports'
 MANAGER_URL = 'imports_index'
-JANEWAY_VERSION = "1.8.0"
+JANEWAY_VERSION = "1.9.0"
 
 from utils import models
 
